@@ -146,6 +146,42 @@ part2_memory:
 bp_after_memory:
     nop
 
+    ; =========================================================================
+    ; PART 3: PROCESSOR FLAGS (RFLAGS: ZF, CF, SF, OF)
+    ; =========================================================================
+
+    ; -------------------------------------------------------------------------
+    ; Part 3A: Zero Flag (ZF)
+    ; Expected: RAX = 0, ZF = 1, CF = 0, SF = 0, OF = 0
+    ; -------------------------------------------------------------------------
+part3_zf:
+    mov  rax, 25
+    sub  rax, 25                        ; result is 0 -> ZF = 1
+bp_after_zf:
+    nop
+
+    ; -------------------------------------------------------------------------
+    ; Part 3B & 3C: Carry Flag (CF) and Sign Flag (SF)
+    ; Expected: AX = 0xFFFE, ZF = 0, CF = 1, SF = 1, OF = 0
+    ; -------------------------------------------------------------------------
+part3_cf_sf:
+    xor  rax, rax                       ; clear RAX cleanly before 16-bit experiment
+    mov  ax,  3
+    sub  ax,  5                         ; unsigned borrow (CF=1), MSB=1 (SF=1)
+bp_after_cf_sf:
+    nop
+
+    ; -------------------------------------------------------------------------
+    ; Part 3D: Overflow Flag (OF)
+    ; Expected: AL = 0x80 (-128 signed / 128 unsigned), ZF = 0, CF = 0, SF = 1, OF = 1
+    ; -------------------------------------------------------------------------
+part3_of:
+    xor  rax, rax                       ; clear RAX cleanly before 8-bit experiment
+    mov  al,  127                       ; max signed 8-bit integer (+127 = 0x7F)
+    add  al,  1                         ; signed overflow -> AL = 0x80, OF = 1, SF = 1
+bp_after_of:
+    nop
+
     pop  rbx                            ; restore non-volatile RBX
     xor  rax, rax                       ; return exit code 0 (success)
     pop  rbp                            ; restore non-volatile RBP
