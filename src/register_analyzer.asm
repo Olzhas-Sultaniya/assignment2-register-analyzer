@@ -89,7 +89,7 @@ main:
     mov  rdx, 0x1122334455667788
     mov  edx, 0xCAFEBABE                ; RDX = 0x00000000CAFEBABE (upper 32 bits cleared)
 
-    ; Note: Segment registers (CS, DS, SS, ES) are observed conceptually only
+    ; Note: CS, DS, SS, and ES are observed conceptually only
     ; and are intentionally not modified in 64-bit mode.
 
     ; =========================================================================
@@ -175,21 +175,21 @@ main:
     mov  al,  byte [bit_a]
     and  al,  byte [bit_b]              ; 00111100 & 00001111 = 00001100 (0x0C)
     mov  byte [and_result], al
+    nop
 
     ; Part 4B: OR (0x3C | 0x0F = 0x3F)
-    xor  rax, rax
     mov  al,  byte [bit_a]
     or   al,  byte [bit_b]              ; 00111100 | 00001111 = 00111111 (0x3F)
     mov  byte [or_result], al
+    nop
 
     ; Part 4C: XOR (0x3C ^ 0x0F = 0x33)
-    xor  rax, rax
     mov  al,  byte [bit_a]
     xor  al,  byte [bit_b]              ; 00111100 ^ 00001111 = 00110011 (0x33)
     mov  byte [xor_result], al
+    nop
 
     ; Part 4D: NOT (~0x3C = 0xC3; NOT does not modify RFLAGS)
-    xor  rax, rax
     mov  al,  byte [bit_a]
     not  al                             ; ~00111100 = 11000011 (0xC3)
     mov  byte [not_result], al
