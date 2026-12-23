@@ -66,9 +66,13 @@ The program also verifies the same layout on `RBX` (`mov bh, 0xAA`, `mov bl, 0xB
 - **General-purpose vs. special-purpose:** `RAX`, `RBX`, `RCX`, `RDX` (along with `RSI`, `RDI`, and `R8`–`R15`) are general-purpose registers used for arithmetic, logic, and data/address movement. `RIP`, `RFLAGS`, `RSP`, `RBP`, and the segment selectors (`CS`, `DS`, `SS`, `ES`) govern control flow, CPU status, stack structure, and memory protection. Segment registers are not modified in 64-bit user-space code.
 - **How `RIP` changes during execution:** Before executing an instruction, the CPU fetches it from the address in `RIP` and advances `RIP` by that instruction's exact byte length. In the SASM debugger screenshots below, `RIP` starts at `0x401517` (at the `nop` after `mov rax, 0x123456789ABCDEF0`) and advances by 14 bytes to `0x401525` after executing `nop` (1 byte), `mov al, 0x55` (2 bytes), `nop` (1 byte), `mov ax, 0x1122` (4 bytes), `nop` (1 byte), and `mov eax, 0xAABBCCDD` (5 bytes).
 
-![SASM debugger paused after loading 0x123456789ABCDEF0 into RAX](docs/screenshots/02_registers_before_mod.png)
+![SASM debugger paused after loading 0x123456789ABCDEF0 into RAX](docs/screenshots/02_registers_initial.png)
 
-![SASM debugger paused after writing 0xAABBCCDD into EAX, clearing upper 32 bits of RAX](docs/screenshots/03_registers_after_mod.png)
+![SASM debugger paused after modifying AL to 0x55](docs/screenshots/03_registers_after_al.png)
+
+![SASM debugger paused after modifying AX to 0x1122](docs/screenshots/04_registers_after_ax.png)
+
+![SASM debugger paused after writing 0xAABBCCDD into EAX, clearing upper 32 bits of RAX](docs/screenshots/05_registers_after_eax.png)
 
 ---
 
@@ -106,9 +110,7 @@ $$\text{EA} = \text{Base} + (\text{Index} \times \text{Scale}) + \text{Displacem
 
 *Note on `LEA`:* `lea rbx, [numbers]` computes the address of `numbers` and stores that address (`0x40302B`) into `RBX` without dereferencing memory.
 
-![Debugger verification of Part 2B memory addressing and stored .bss variables](docs/screenshots/04_addressing_memory.png)
-
-*(Note: Screenshots `04`–`08` were captured with SASM's bundled MinGW64 `gdb.exe` because SASM 3.16's built-in GUI debugger pipe terminated early past `main+126` on this build; `01`–`03` are captured directly from the SASM GUI.)*
+![SASM debugger verification of Part 2B memory addressing and stored .bss variables](docs/screenshots/06_addressing_memory.png)
 
 ---
 
@@ -141,11 +143,11 @@ The four arithmetic status flags inspected immediately after each operation (bef
    - Because two positive numbers produced a negative signed result, **`OF = 1`** and **`SF = 1`**.
    - **Signed overflow (`OF`) vs. unsigned carry (`CF`):** In unsigned 8-bit arithmetic, `127 + 1 = 128` fits easily inside `[0, 255]`, so there is no carry out of bit 7 (**`CF = 0`**). `CF` tracks unsigned out-of-range results, whereas `OF` tracks signed two's complement wrap-around across the sign boundary.
 
-![Debugger verification of Zero Flag after sub rax, 25](docs/screenshots/05_flags_zf.png)
+![SASM debugger verification of Zero Flag after sub rax, 25](docs/screenshots/07_flags_zf.png)
 
-![Debugger verification of Carry Flag and Sign Flag after sub ax, 5](docs/screenshots/06_flags_cf_sf.png)
+![SASM debugger verification of Carry Flag and Sign Flag after sub ax, 5](docs/screenshots/08_flags_cf_sf.png)
 
-![Debugger verification of Overflow Flag and Sign Flag after add al, 1](docs/screenshots/07_flags_of.png)
+![SASM debugger verification of Overflow Flag and Sign Flag after add al, 1](docs/screenshots/09_flags_of.png)
 
 ---
 
@@ -168,9 +170,15 @@ Using 8-bit operands declared in `.data`:
 - **`OR` (`0x3C | 0x0F = 0x3F`):** Outputs `1` wherever **at least one** operand has `1`. Bits **0 through 5** (`0011 1111`) are set.
 - **`XOR` (`0x3C ^ 0x0F = 0x33`):** Outputs `1` only where the corresponding bits **differ**. Bits **0, 1, 4, and 5** (`0011 0011`) differ between `0x3C` and `0x0F` and become `1`; matching bits (2, 3, 6, 7) become `0`.
 - **`NOT` (`~0x3C = 0xC3`):** Unary one's complement that flips every bit independently (`0` ↔ `1`). Using 8-bit `AL` keeps the result clearly bounded to one byte (`1100 0011`).
-- **Why `NOT` does not modify `RFLAGS`:** By x86 architecture specification, `NOT` is purely a bit-inversion instruction (unlike `AND`, `OR`, and `XOR`, which clear `CF`/`OF` and update `SF`, `ZF`, `PF`). Leaving `RFLAGS` untouched lets programs invert a register or bitmask between arithmetic/comparison instructions and conditional jumps without overwriting previously computed flags. This is visible in the screenshot below: `eflags` remains `0x246 [ PF ZF IF ]` from the preceding `xor rax, rax`.
+- **Why `NOT` does not modify `RFLAGS`:** By x86 architecture specification, `NOT` is purely a bit-inversion instruction (unlike `AND`, `OR`, and `XOR`, which clear `CF`/`OF` and update `SF`, `ZF`, `PF`). Leaving `RFLAGS` untouched lets programs invert a register or bitmask between arithmetic/comparison instructions and conditional jumps without overwriting previously computed flags. This is visible in the screenshot below: `eflags` remains `0x206 [ PF IF ]` from the preceding `xor al, byte [bit_b]`.
 
-![Debugger verification of bitwise operation results in memory and normal program exit](docs/screenshots/08_bitwise_operations.png)
+![SASM debugger verification of bitwise AND result in AL/RAX (0x0C)](docs/screenshots/10_bitwise_and.png)
+
+![SASM debugger verification of bitwise OR result in AL/RAX (0x3F)](docs/screenshots/11_bitwise_or.png)
+
+![SASM debugger verification of bitwise XOR result in AL/RAX (0x33)](docs/screenshots/12_bitwise_xor.png)
+
+![SASM debugger verification of bitwise NOT result in AL/RAX (0xC3), unchanged eflags, and .bss results](docs/screenshots/13_bitwise_not.png)
 
 ---
 
@@ -185,7 +193,7 @@ Using 8-bit operands declared in `.data`:
 ### Running in SASM
 1. Open SASM and confirm **x64** mode and **NASM** assembler are selected under **Settings → Build**.
 2. Open `src/register_analyzer.asm` via **File → Open**.
-3. Click **Build and Run** (`F9`) to assemble, link, and execute the program. SASM reports successful completion with exit time (~`0.017 s`).
+3. Click **Build and Run** (`F9`) to assemble, link, and execute the program. SASM reports successful completion with exit time (~`0.021 s`).
 4. To inspect registers, flags, and memory:
    - Press `F5` to start debugging in SASM (with **Debug → Show Registers** enabled) and observe `RAX`–`R15`, `RIP`, `RSP`, `RFLAGS`, and segment selectors (`CS`, `SS`, `DS`, `ES`).
    - Optionally inspect all breakpoints directly using SASM's bundled GDB:
@@ -203,4 +211,4 @@ Using 8-bit operands declared in `.data`:
 
 Working through this assignment made the internal layout of x86-64 registers much more concrete. Seeing `AL` and `AX` modify only the lower bytes of `RAX` while a 32-bit write to `EAX` immediately zeroes bits 32–63 clarified why 64-bit assembly treats 32-bit destinations differently from 8-bit and 16-bit ones. Stepping through memory accesses on the `numbers` array also showed how clean and systematic hardware effective-address calculation (`Base + Index * Scale + Displacement`) is once element size (`8` bytes for `dq`) is accounted for, and why `LEA` is essential for separating address computation from memory dereferencing.
 
-Inspecting `RFLAGS` right after each arithmetic instruction highlighted how the processor stays agnostic to signedness: the same bit pattern (`0xFFFE` or `0x80`) simply sets `CF`, `SF`, and `OF` independently so the caller can interpret it as signed or unsigned. Implementing `AND`, `OR`, `XOR`, and `NOT` reinforced how bitwise instructions underpin practical tasks like bitmasking, permission flags, toggling states, and hardware register control. One challenge during verification was that SASM 3.16's GUI debugger pipe stopped responding past `main+126` on this build; isolating the code with SASM's bundled MinGW64 GDB confirmed that the program executes cleanly to exit code `0` and verified every single register, flag, and memory location.
+Inspecting `RFLAGS` right after each arithmetic instruction highlighted how the processor stays agnostic to signedness: the same bit pattern (`0xFFFE` or `0x80`) simply sets `CF`, `SF`, and `OF` independently so the caller can interpret it as signed or unsigned. Implementing `AND`, `OR`, `XOR`, and `NOT` reinforced how bitwise instructions underpin practical tasks like bitmasking, permission flags, toggling states, and hardware register control. One challenge during verification was that SASM 3.16's built-in debugger initially terminated early past line 91 because its NASM listing parser scans for the keyword `segment` without stripping `;` comments—rewording the comment mentioning segment registers resolved the issue completely and allowed every register, flag, and bitwise experiment to be stepped and verified directly inside the SASM GUI.
