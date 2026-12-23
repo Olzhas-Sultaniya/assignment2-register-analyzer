@@ -98,6 +98,54 @@ bp_rax_eax:
     ; Note: Segment registers (CS, DS, SS, ES) are observed conceptually only
     ; and are intentionally not modified in 64-bit mode.
 
+    ; =========================================================================
+    ; PART 2: ADDRESSING MODES
+    ; =========================================================================
+
+    ; -------------------------------------------------------------------------
+    ; Part 2A: Register and Immediate Addressing
+    ; Syntax: mov destination, source
+    ; -------------------------------------------------------------------------
+part2_reg_imm:
+    mov  rax, rbx                       ; register addressing (src=RBX, dst=RAX)
+    mov  rcx, 100                       ; immediate addressing (src=100, dst=RCX)
+    mov  rdx, 0x1234                    ; immediate addressing (src=0x1234, dst=RDX)
+
+    ; -------------------------------------------------------------------------
+    ; Part 2B: Memory Addressing (numbers dq 10, 20, 30, 40, 50; elem size = 8)
+    ; -------------------------------------------------------------------------
+part2_memory:
+    ; Task 1: Direct Memory Addressing (using RIP-relative label)
+    mov  rax, qword [numbers]           ; RAX = numbers[0] = 10
+    mov  qword [direct_val], rax
+
+    ; Task 2: Register Indirect Addressing (LEA loads effective address into RBX)
+    lea  rbx, [numbers]                 ; RBX = base address of numbers[]
+    mov  rax, qword [rbx]               ; RAX = *(RBX) = numbers[0] = 10
+    mov  qword [indirect_val], rax
+
+    ; Task 3: Based-Indexed Addressing (Base + Index * Scale)
+    mov  rcx, 2                         ; index = 2
+    mov  rax, qword [rbx + rcx*8]       ; RAX = *(RBX + 2*8) = numbers[2] = 30
+    mov  qword [indexed_val], rax
+
+    ; Task 4: Displacement and Indexed Addressing
+    ; Second element: numbers[1] = 20 -> EA = RBX + 8
+    mov  rax, qword [rbx + 8]
+    mov  qword [elem_second], rax
+
+    ; Third element: numbers[2] = 30 -> EA = RBX + RCX*8 + 8 (with RCX = 1)
+    mov  rcx, 1
+    mov  rax, qword [rbx + rcx*8 + 8]
+    mov  qword [elem_third], rax
+
+    ; Fifth element: numbers[4] = 50 -> EA = RBX + RCX*8 + 16 (with RCX = 2)
+    mov  rcx, 2
+    mov  rax, qword [rbx + rcx*8 + 16]
+    mov  qword [elem_fifth], rax
+bp_after_memory:
+    nop
+
     pop  rbx                            ; restore non-volatile RBX
     xor  rax, rax                       ; return exit code 0 (success)
     pop  rbp                            ; restore non-volatile RBP
