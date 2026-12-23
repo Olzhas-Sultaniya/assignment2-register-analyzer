@@ -1,0 +1,21 @@
+# Assembly and linker outputs
+*.o
+*.obj
+*.exe
+*.out
+*.lst
+*.pdb
+*.ilk
+*.map
+
+# SASM temporary and project files
+*.sasm
+program
+program.*
+
+# OS and editor artifacts
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.tmp
