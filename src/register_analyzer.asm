@@ -182,6 +182,36 @@ part3_of:
 bp_after_of:
     nop
 
+    ; =========================================================================
+    ; PART 4: BITWISE OPERATIONS (bit_a = 0x3C, bit_b = 0x0F, using 8-bit AL)
+    ; =========================================================================
+part4_bitwise:
+    ; Part 4A: AND (0x3C & 0x0F = 0x0C)
+    xor  rax, rax
+    mov  al,  byte [bit_a]
+    and  al,  byte [bit_b]              ; 00111100 & 00001111 = 00001100 (0x0C)
+    mov  byte [and_result], al
+
+    ; Part 4B: OR (0x3C | 0x0F = 0x3F)
+    xor  rax, rax
+    mov  al,  byte [bit_a]
+    or   al,  byte [bit_b]              ; 00111100 | 00001111 = 00111111 (0x3F)
+    mov  byte [or_result], al
+
+    ; Part 4C: XOR (0x3C ^ 0x0F = 0x33)
+    xor  rax, rax
+    mov  al,  byte [bit_a]
+    xor  al,  byte [bit_b]              ; 00111100 ^ 00001111 = 00110011 (0x33)
+    mov  byte [xor_result], al
+
+    ; Part 4D: NOT (~0x3C = 0xC3; NOT does not modify RFLAGS)
+    xor  rax, rax
+    mov  al,  byte [bit_a]
+    not  al                             ; ~00111100 = 11000011 (0xC3)
+    mov  byte [not_result], al
+bp_after_bitwise:
+    nop
+
     pop  rbx                            ; restore non-volatile RBX
     xor  rax, rax                       ; return exit code 0 (success)
     pop  rbp                            ; restore non-volatile RBP
