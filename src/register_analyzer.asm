@@ -44,7 +44,59 @@ main:
     mov  rbp, rsp                       ; establish stack frame pointer
     push rbx                            ; preserve non-volatile RBX (Windows x64 ABI)
 
-    ; Program sections will be added step by step.
+    ; =========================================================================
+    ; PART 1: REGISTER OPERATIONS AND ORGANIZATION
+    ; =========================================================================
+
+    ; -------------------------------------------------------------------------
+    ; Part 1A, Task 1: Register Assignment
+    ; Load declared .data variables into general-purpose registers of matching size
+    ; -------------------------------------------------------------------------
+part1_assign:
+    mov  rax, qword [value_a]           ; RAX = 100 (0x64)
+    mov  rbx, qword [value_b]           ; RBX = 250 (0xFA)
+    mov  rcx, qword [value_c]           ; RCX = 500 (0x1F4)
+    mov  al,  byte [byte_data]          ; AL  = 0x3A (low 8 bits of RAX updated)
+    xor  rdx, rdx                       ; clear RDX before 16-bit write to DX
+    mov  dx,  word [word_data]          ; DX  = 0x1234
+
+    ; -------------------------------------------------------------------------
+    ; Part 1A, Task 2: Register Relationships (64 / 32 / 16 / 8-bit sub-registers)
+    ; -------------------------------------------------------------------------
+part1_relations:
+    ; Steps 1-2: Load 64-bit pattern into RAX and inspect RAX/EAX/AX/AH/AL
+    mov  rax, 0x123456789ABCDEF0
+bp_rax_init:
+    nop                                 ; RAX = 0x123456789ABCDEF0
+
+    ; Steps 3-4: Modify AL (8-bit write preserves upper 56 bits of RAX)
+    mov  al,  0x55
+bp_rax_al:
+    nop                                 ; RAX = 0x123456789ABCDE55
+
+    ; Steps 5-6: Modify AX (16-bit write preserves upper 48 bits of RAX)
+    mov  ax,  0x1122
+bp_rax_ax:
+    nop                                 ; RAX = 0x123456789ABC1122
+
+    ; Steps 7-8: Modify EAX (32-bit write zero-extends, clearing upper 32 bits of RAX)
+    mov  eax, 0xAABBCCDD
+bp_rax_eax:
+    nop                                 ; RAX = 0x00000000AABBCCDD
+
+    ; Demonstrate relationships for RBX, RCX, and RDX families
+    mov  rbx, 0x1122334455667788
+    mov  bh,  0xAA                      ; RBX = 0x112233445566AA88 (bits 8..15)
+    mov  bl,  0xBB                      ; RBX = 0x112233445566AABB (bits 0..7)
+
+    mov  rcx, 0x1122334455667788
+    mov  cx,  0xBEEF                    ; RCX = 0x112233445566BEEF (bits 0..15)
+
+    mov  rdx, 0x1122334455667788
+    mov  edx, 0xCAFEBABE                ; RDX = 0x00000000CAFEBABE (upper 32 bits cleared)
+
+    ; Note: Segment registers (CS, DS, SS, ES) are observed conceptually only
+    ; and are intentionally not modified in 64-bit mode.
 
     pop  rbx                            ; restore non-volatile RBX
     xor  rax, rax                       ; return exit code 0 (success)
