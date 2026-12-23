@@ -52,7 +52,6 @@ main:
     ; Part 1A, Task 1: Register Assignment
     ; Load declared .data variables into general-purpose registers of matching size
     ; -------------------------------------------------------------------------
-part1_assign:
     mov  rax, qword [value_a]           ; RAX = 100 (0x64)
     mov  rbx, qword [value_b]           ; RBX = 250 (0xFA)
     mov  rcx, qword [value_c]           ; RCX = 500 (0x1F4)
@@ -63,25 +62,20 @@ part1_assign:
     ; -------------------------------------------------------------------------
     ; Part 1A, Task 2: Register Relationships (64 / 32 / 16 / 8-bit sub-registers)
     ; -------------------------------------------------------------------------
-part1_relations:
     ; Steps 1-2: Load 64-bit pattern into RAX and inspect RAX/EAX/AX/AH/AL
     mov  rax, 0x123456789ABCDEF0
-bp_rax_init:
     nop                                 ; RAX = 0x123456789ABCDEF0
 
     ; Steps 3-4: Modify AL (8-bit write preserves upper 56 bits of RAX)
     mov  al,  0x55
-bp_rax_al:
     nop                                 ; RAX = 0x123456789ABCDE55
 
     ; Steps 5-6: Modify AX (16-bit write preserves upper 48 bits of RAX)
     mov  ax,  0x1122
-bp_rax_ax:
     nop                                 ; RAX = 0x123456789ABC1122
 
     ; Steps 7-8: Modify EAX (32-bit write zero-extends, clearing upper 32 bits of RAX)
     mov  eax, 0xAABBCCDD
-bp_rax_eax:
     nop                                 ; RAX = 0x00000000AABBCCDD
 
     ; Demonstrate relationships for RBX, RCX, and RDX families
@@ -106,7 +100,6 @@ bp_rax_eax:
     ; Part 2A: Register and Immediate Addressing
     ; Syntax: mov destination, source
     ; -------------------------------------------------------------------------
-part2_reg_imm:
     mov  rax, rbx                       ; register addressing (src=RBX, dst=RAX)
     mov  rcx, 100                       ; immediate addressing (src=100, dst=RCX)
     mov  rdx, 0x1234                    ; immediate addressing (src=0x1234, dst=RDX)
@@ -114,7 +107,6 @@ part2_reg_imm:
     ; -------------------------------------------------------------------------
     ; Part 2B: Memory Addressing (numbers dq 10, 20, 30, 40, 50; elem size = 8)
     ; -------------------------------------------------------------------------
-part2_memory:
     ; Task 1: Direct Memory Addressing (using RIP-relative label)
     mov  rax, qword [numbers]           ; RAX = numbers[0] = 10
     mov  qword [direct_val], rax
@@ -143,7 +135,6 @@ part2_memory:
     mov  rcx, 2
     mov  rax, qword [rbx + rcx*8 + 16]
     mov  qword [elem_fifth], rax
-bp_after_memory:
     nop
 
     ; =========================================================================
@@ -154,38 +145,31 @@ bp_after_memory:
     ; Part 3A: Zero Flag (ZF)
     ; Expected: RAX = 0, ZF = 1, CF = 0, SF = 0, OF = 0
     ; -------------------------------------------------------------------------
-part3_zf:
     mov  rax, 25
     sub  rax, 25                        ; result is 0 -> ZF = 1
-bp_after_zf:
     nop
 
     ; -------------------------------------------------------------------------
     ; Part 3B & 3C: Carry Flag (CF) and Sign Flag (SF)
     ; Expected: AX = 0xFFFE, ZF = 0, CF = 1, SF = 1, OF = 0
     ; -------------------------------------------------------------------------
-part3_cf_sf:
     xor  rax, rax                       ; clear RAX cleanly before 16-bit experiment
     mov  ax,  3
     sub  ax,  5                         ; unsigned borrow (CF=1), MSB=1 (SF=1)
-bp_after_cf_sf:
     nop
 
     ; -------------------------------------------------------------------------
     ; Part 3D: Overflow Flag (OF)
     ; Expected: AL = 0x80 (-128 signed / 128 unsigned), ZF = 0, CF = 0, SF = 1, OF = 1
     ; -------------------------------------------------------------------------
-part3_of:
     xor  rax, rax                       ; clear RAX cleanly before 8-bit experiment
     mov  al,  127                       ; max signed 8-bit integer (+127 = 0x7F)
     add  al,  1                         ; signed overflow -> AL = 0x80, OF = 1, SF = 1
-bp_after_of:
     nop
 
     ; =========================================================================
     ; PART 4: BITWISE OPERATIONS (bit_a = 0x3C, bit_b = 0x0F, using 8-bit AL)
     ; =========================================================================
-part4_bitwise:
     ; Part 4A: AND (0x3C & 0x0F = 0x0C)
     xor  rax, rax
     mov  al,  byte [bit_a]
@@ -209,7 +193,6 @@ part4_bitwise:
     mov  al,  byte [bit_a]
     not  al                             ; ~00111100 = 11000011 (0xC3)
     mov  byte [not_result], al
-bp_after_bitwise:
     nop
 
     pop  rbx                            ; restore non-volatile RBX
